@@ -1,4 +1,33 @@
-# GAME ROOM BR — catálogos públicos
+# GAME ROOM BR — repositório de catálogos públicos
+
+> Este repositório guarda **dados JSON públicos consumidos pelo aplicativo GAME ROOM BR para PS4**. Não contém o código-fonte da loja PS4, não contém os arquivos PKG dos aplicativos/jogos e não é o código-fonte de um programa Windows Catalog Manager.
+
+- **Aplicativo PS4 (código-fonte):** [thiagosagat/loja-ps4](https://github.com/thiagosagat/loja-ps4). A documentação da versão V0.33 está na branch `docs/repository-guide-v033`; o código V0.33 de referência está na branch `feature/v033-library-pkg-path`.
+- **Fluxo de dados:** o aplicativo PS4 consulta os JSONs abaixo por HTTPS/GitHub Raw. Cada registro aponta para uma URL HTTPS do arquivo PKG hospedado separadamente.
+- **Gerenciamento:** o código da tela **Gerenciar Catálogos** integrada ao PS4 fica no repositório privado da loja. Um programa Windows independente Catalog Manager não está contido neste repositório.
+- **Branch de publicação usada pelo aplicativo:** `main`. Este guia está em uma branch documental separada para revisão.
+
+## Inventário verificado dos catálogos em `main`
+
+| Arquivo | Entradas no momento da inspeção |
+|---|---:|
+| `apps.json` | 3 |
+| `homebrew.json` | 1 |
+| `ps4/emulators.json` | 5 |
+| `ps1.json` | 0 |
+| `ps2.json` | 0 |
+| `ps4.json` | 0 |
+| `ps4/dlc.json` | 0 |
+| `ps4/updates.json` | 0 |
+| `ps4/demos.json` | 0 |
+| `ps4/themes.json` | 0 |
+| `ps4/psp.json` | 0 |
+
+Essa contagem é uma fotografia do branch `main` consultado durante a revisão documental; muda quando os catálogos são atualizados. O conteúdo detalhado e os critérios de inclusão existentes abaixo foram preservados.
+
+Consulte [docs/REPOSITORY_GUIDE.md](docs/REPOSITORY_GUIDE.md) para a estrutura, validação e relação com o cliente PS4.
+
+---
 
 Este repositório contém os arquivos JSON consumidos pelo aplicativo GAME ROOM BR para PS4. O código-fonte do aplicativo e o site comercial ficam em repositórios separados.
 
