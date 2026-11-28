@@ -2,10 +2,11 @@ import csv
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from import_catalog import build_catalog, load_csv
+from import_catalog import build_catalog, enrich_from_local_pkgs, load_csv
 
 
 class BulkImportTests(unittest.TestCase):
@@ -14,14 +15,33 @@ class BulkImportTests(unittest.TestCase):
             path = Path(directory) / "batch.csv"
             path.write_text(
                 "pkg_url,name,size,title_id,content_id,package_type\n"
-                "https://example.org/a.pkg,Game A,123,CUSA00001,IV0000-TEST00001_00-TESTPACKAGE000000,PS4GD\n",
+                "https://example.org/a.pkg,Game A,123,CUSA00001,IV0000-TEST00001_00-TESTPACKAGE00000,PS4GD\n",
                 encoding="utf-8",
             )
             entries = load_csv(path)
         self.assertEqual(len(entries), 1)
         self.assertEqual(entries[0][1]["size"], 123)
-        self.assertEqual(entries[0][1]["content_id"], "IV0000-TEST00001_00-TESTPACKAGE000000")
+        self.assertEqual(entries[0][1]["content_id"], "IV0000-TEST00001_00-TESTPACKAGE00000")
         self.assertEqual(entries[0][1]["package_type"], "PS4GD")
+
+    @patch("import_catalog.inspect_pkg")
+    def test_verify_local_pkg_enriches_bgft_fields(self, inspect):
+        url = "https://downloads.example.org/game.pkg"
+        inspect.return_value = {
+            "size": 123456,
+            "sha256": "b" * 64,
+            "content_id": "IV0000-TEST00001_00-TESTPACKAGE00000",
+            "package_type": "PS4GD",
+            "title_id": "CUSA00001",
+        }
+        entries = [(url, {"name": "Game", "size": 123456})]
+        enrich_from_local_pkgs(entries, {url: Path("game.pkg")})
+        metadata = entries[0][1]
+        self.assertEqual(metadata["content_id"], inspect.return_value["content_id"])
+        self.assertEqual(metadata["package_type"], "PS4GD")
+        self.assertEqual(metadata["title_id"], "CUSA00001")
+        self.assertEqual(metadata["pkg_sha256"], "b" * 64)
+        self.assertTrue(metadata["pkg_inspected"])
 
     def test_merge_preserves_existing_and_updates_same_url(self):
         old_url = "https://example.org/old.pkg"
