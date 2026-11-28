@@ -20,8 +20,8 @@ class BulkImportTests(unittest.TestCase):
             entries = load_csv(path)
         self.assertEqual(len(entries), 1)
         self.assertEqual(entries[0][1]["size"], 123)
-        self.assertEqual(entries[0][1]["content_id"], "CONTENT-A")
-        self.assertEqual(entries[0][1]["package_type"], "full")
+        self.assertEqual(entries[0][1]["content_id"], "IV0000-TEST00001_00-TESTPACKAGE000000")
+        self.assertEqual(entries[0][1]["package_type"], "PS4GD")
 
     def test_merge_preserves_existing_and_updates_same_url(self):
         old_url = "https://example.org/old.pkg"
