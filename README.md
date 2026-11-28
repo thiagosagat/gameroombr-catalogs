@@ -152,3 +152,8 @@ Todos os catálogos são publicados como arquivos Raw do GitHub no branch `main`
 - Aplicativos: https://raw.githubusercontent.com/thiagosagat/gameroombr-catalogs/main/apps.json
 - Emuladores PS4: https://raw.githubusercontent.com/thiagosagat/gameroombr-catalogs/main/ps4/emulators.json
 - Homebrew: https://raw.githubusercontent.com/thiagosagat/gameroombr-catalogs/main/homebrew.json
+
+
+## Importação em lote
+
+A ferramenta de importação CSV está em [`scripts/import_catalog.py`](scripts/import_catalog.py), com modelo em [`examples/bulk-import-template.csv`](examples/bulk-import-template.csv) e instruções em [`docs/BULK_IMPORT.md`](docs/BULK_IMPORT.md). A execução padrão é apenas uma prévia; use `--write` somente depois de revisar os dados. A importação preserva `title_id`, `content_id` e `package_type`. O validador aplica as regras estáticas da V0.41; `scripts/inspect_pkg_bgft.py` e a opção `--verify-pkg` permitem comparar os metadados com um PKG local. Consulte `docs/BULK_IMPORT.md`. A inspeção local ainda não substitui a validação criptográfica completa do pacote nem o teste no console.
