@@ -24,7 +24,7 @@ class ValidateDocumentTests(unittest.TestCase):
         doc = {"DATA": {"https://downloads.example.org/game.pkg": {
             "name": "Example Game", "size": 123456,
             "title_id": "CUSA00001",
-            "content_id": "IV0000-TEST00001_00-TESTPACKAGE000000",
+            "content_id": "IV0000-TEST00001_00-TESTPACKAGE00000",
             "package_type": "PS4GD",
         }}}
         errors, count = validate_document("ps4.json", doc, require_bgft=True)
@@ -56,7 +56,7 @@ class ValidateDocumentTests(unittest.TestCase):
     def test_rejects_content_id_without_package_type(self):
         doc = {"DATA": {"https://example.org/game.pkg": {
             "name": "Game", "size": 10000,
-            "content_id": "IV0000-TEST00001_00-TESTPACKAGE000000",
+            "content_id": "IV0000-TEST00001_00-TESTPACKAGE00000",
         }}}
         errors, _ = validate_document("ps4.json", doc)
         self.assertTrue(any("requires both" in error for error in errors))
@@ -71,7 +71,7 @@ class ValidateDocumentTests(unittest.TestCase):
     def test_rejects_unknown_bgft_package_type(self):
         doc = {"DATA": {"https://example.org/game.pkg": {
             "name": "Game", "size": 10000,
-            "content_id": "IV0000-TEST00001_00-TESTPACKAGE000000",
+            "content_id": "IV0000-TEST00001_00-TESTPACKAGE00000",
             "package_type": "FULL",
         }}}
         errors, _ = validate_document("ps4.json", doc)
@@ -91,10 +91,19 @@ class ValidateDocumentTests(unittest.TestCase):
         errors, _ = validate_document("ps4.json", doc, require_bgft=True)
         self.assertTrue(any("BGFT was required" in error for error in errors))
 
+    def test_rejects_pkg_inspected_without_sha256(self):
+        doc = {"DATA": {"https://example.org/game.pkg": {
+            "name": "Game", "size": 10000,
+            "content_id": "IV0000-TEST00001_00-TESTPACKAGE00000",
+            "package_type": "PS4GD", "pkg_inspected": True,
+        }}}
+        errors, _ = validate_document("ps4.json", doc)
+        self.assertTrue(any("pkg_inspected=true requires" in error for error in errors))
+
     def test_rejects_bgft_size_below_ps4_manager_minimum(self):
         doc = {"DATA": {"https://example.org/game.pkg": {
             "name": "Game", "size": 4095,
-            "content_id": "IV0000-TEST00001_00-TESTPACKAGE000000",
+            "content_id": "IV0000-TEST00001_00-TESTPACKAGE00000",
             "package_type": "PS4GD",
         }}}
         errors, _ = validate_document("ps4.json", doc)
