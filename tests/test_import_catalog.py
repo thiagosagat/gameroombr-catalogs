@@ -14,7 +14,7 @@ class BulkImportTests(unittest.TestCase):
             path = Path(directory) / "batch.csv"
             path.write_text(
                 "pkg_url,name,size,title_id,content_id,package_type\n"
-                "https://example.org/a.pkg,Game A,123,CUSA00001,CONTENT-A,full\n",
+                "https://example.org/a.pkg,Game A,123,CUSA00001,IV0000-TEST00001_00-TESTPACKAGE000000,PS4GD\n",
                 encoding="utf-8",
             )
             entries = load_csv(path)
