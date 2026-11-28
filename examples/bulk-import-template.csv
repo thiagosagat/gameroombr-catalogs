@@ -1,0 +1,2 @@
+pkg_url,name,size,title_id,content_id,package_type,version,release,region,min_fw,cover_url,developer,license,source_url,official_sha256
+https://downloads.example.org/example.pkg,Example item,123456789,CUSA00000,IV0000-EXAMPLE000_00-EXAMPLE000000000,full,1.00,2026-01-01,USA,9.00,https://example.org/cover.jpg,Example developer,License,https://example.org/source,aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
