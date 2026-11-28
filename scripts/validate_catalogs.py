@@ -13,11 +13,12 @@ from urllib.parse import urlparse
 OPTIONAL_TEXT_FIELDS = (
     "title_id", "content_id", "package_type", "region", "version", "release",
     "min_fw", "cover_url", "developer", "license", "source_url", "official_sha256",
+    "pkg_sha256",
 )
 SHA256_RE = re.compile(r"^[0-9a-fA-F]{64}$")
 TITLE_ID_RE = re.compile(r"^[A-Z0-9]{4}[0-9]{5}$")
 # Mirrors app/common/bgft_manager.cpp in the PS4 V0.41 integration branch.
-BGFT_CONTENT_ID_RE = re.compile(r"^[A-Z0-9_-]{20,48}$")
+BGFT_CONTENT_ID_RE = re.compile(r"^[A-Z0-9_-]{36}$")
 BGFT_PACKAGE_TYPES = frozenset({"PS4GD", "PS4AC", "PS4AL", "PS4DP"})
 BGFT_MIN_PACKAGE_SIZE = 0x1000
 
@@ -89,6 +90,19 @@ def validate_document(
         digest = metadata.get("official_sha256")
         if digest is not None and isinstance(digest, str) and not SHA256_RE.fullmatch(digest):
             errors.append(f"{label}: 'official_sha256' must contain exactly 64 hexadecimal characters")
+        pkg_digest = metadata.get("pkg_sha256")
+        if pkg_digest is not None and isinstance(pkg_digest, str) and not SHA256_RE.fullmatch(pkg_digest):
+            errors.append(f"{label}: 'pkg_sha256' must contain exactly 64 hexadecimal characters")
+        pkg_inspected = metadata.get("pkg_inspected", False)
+        if not isinstance(pkg_inspected, bool):
+            errors.append(f"{label}: 'pkg_inspected' must be boolean")
+        elif pkg_inspected and (
+            not isinstance(pkg_digest, str)
+            or not SHA256_RE.fullmatch(pkg_digest)
+            or not (isinstance(content_id, str) and content_id)
+            or not (isinstance(package_type, str) and package_type)
+        ):
+            errors.append(f"{label}: pkg_inspected=true requires pkg_sha256, content_id and package_type")
 
         title_id = metadata.get("title_id")
         if title_id is not None and isinstance(title_id, str) and title_id and not TITLE_ID_RE.fullmatch(title_id):
