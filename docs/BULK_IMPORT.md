@@ -7,6 +7,7 @@ A ferramenta importa vários registros CSV para o JSON FPKGi consumido pela loja
 - Importador: `scripts/import_catalog.py`
 - Modelo: `examples/bulk-import-template.csv`
 - Validador: `scripts/validate_catalogs.py`
+- Inspetor offline de PKG: `scripts/inspect_pkg_bgft.py`
 
 ## Colunas do CSV
 
@@ -17,6 +18,7 @@ A ferramenta importa vários registros CSV para o JSON FPKGi consumido pela loja
 | `size` | Sim | Tamanho exato em bytes, inteiro positivo |
 | `title_id` | Não | Title ID confirmado; formato esperado pelo cliente: 4 alfanuméricos + 5 dígitos |
 | `content_id` + `package_type` | Não | Para BGFT, preencher os dois juntos com dados reais extraídos do PKG |
+| `pkg_file` | Com `--verify-pkg` | Caminho local do PKG no computador; usado para inspeção e nunca publicado no JSON |
 | `version`, `release`, `region`, `min_fw` | Não | Metadados textuais |
 | `cover_url` | Não | URL HTTPS da capa |
 | `developer`, `license`, `source_url` | Não | Origem e licença |
@@ -39,6 +41,24 @@ python scripts/import_catalog.py --input entrada.csv --catalog ps4.json --mode m
 ```
 
 As duas execuções acima são apenas prévias e não alteram arquivos.
+
+### Inspecionar PKGs locais e preencher BGFT automaticamente
+
+Adicione uma coluna `pkg_file` ao CSV com o caminho de cada PKG no computador. O valor é usado somente no computador e não entra no JSON publicado.
+
+```bash
+python scripts/import_catalog.py --input entrada.csv --catalog ps4.json --mode merge --verify-pkg
+```
+
+O comando lê o cabeçalho do PKG, encontra a entrada `PARAM.SFO`, extrai `CONTENT_ID` e `TITLE_ID`, mapeia o tipo interno do pacote para o valor BGFT, confere o Content ID do cabeçalho contra o do SFO, compara o tamanho real com a coluna `size` e calcula SHA-256. Se o CSV já trouxer `content_id`, `package_type` ou `title_id`, os valores precisam coincidir com o PKG. O importador preenche os campos BGFT ausentes e grava `pkg_sha256` e `pkg_inspected=true` como evidência de inspeção local.
+
+Para gravar depois de conferir a prévia:
+
+```bash
+python scripts/import_catalog.py --input entrada.csv --catalog ps4.json --output ps4.json --mode merge --verify-pkg --write
+```
+
+A inspeção verifica metadados e tamanho; ela não substitui a validação criptográfica completa do PKG nem prova que o host remoto continuará entregando os mesmos bytes.
 
 ## Gravar o JSON depois de revisar a prévia
 
@@ -74,7 +94,7 @@ Não use essa opção para um conjunto misto que contenha itens destinados somen
 
 ## Limite da validação estática: provar que os dados pertencem ao PKG
 
-As regras acima conferem formato e compatibilidade com o allow-list do código; **não provam que os valores foram extraídos do arquivo PKG indicado**. Uma string pode ter formato válido e ainda pertencer a outro pacote.
+As regras de formato sozinhas não provam que os valores pertencem ao arquivo PKG indicado. Use `--verify-pkg` para comparar os campos com um PKG local. A inspeção local confirma a estrutura do cabeçalho, Content ID, tipo, tamanho e correspondência do Content ID no PARAM.SFO; ela não verifica a assinatura criptográfica completa do pacote nem testa o BGFT no console.
 
 Antes de marcar um registro como verificado para BGFT, o fluxo de revisão deve:
 
