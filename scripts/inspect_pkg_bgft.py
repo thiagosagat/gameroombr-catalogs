@@ -171,9 +171,7 @@ def inspect_pkg(pkg_path: Path) -> dict[str, Any]:
         )
     if title_id and (
         len(title_id) != 9
-        or not title_id[:4].isalnum()
-        or not title_id[:4].isascii()
-        or not title_id[:4].isupper()
+        or any(not (("A" <= ch <= "Z") or ("0" <= ch <= "9")) for ch in title_id[:4])
         or not title_id[4:].isdigit()
     ):
         raise PkgInspectionError(f"PARAM.SFO TITLE_ID has invalid PS4 format: {title_id}")
