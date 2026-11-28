@@ -83,6 +83,8 @@ def main() -> int:
     parser.add_argument("--output", type=Path, help="destination JSON; required with --write")
     parser.add_argument("--mode", choices=("merge", "replace"), default="merge",
                         help="merge preserves existing entries; replace rebuilds DATA from CSV")
+    parser.add_argument("--require-bgft", action="store_true",
+                        help="reject incoming rows without syntactically valid BGFT metadata")
     parser.add_argument("--write", action="store_true",
                         help="write output; without this flag, only preview and validate")
     args = parser.parse_args()
@@ -96,6 +98,17 @@ def main() -> int:
             existing = json.load(stream)
         if not isinstance(existing, dict):
             raise ValueError("Existing catalog root must be a JSON object")
+        if args.require_bgft:
+            incoming = {"DATA": {url: metadata for url, metadata in entries}}
+            bgft_errors, _ = validate_document(
+                str(args.input), incoming, require_bgft=True
+            )
+            if bgft_errors:
+                print("BGFT IMPORT REJECTED")
+                for error in bgft_errors:
+                    print(f" - {error}")
+                return 1
+
         result = build_catalog(entries, existing, args.mode)
         errors, count = validate_document(str(args.output or args.catalog), result)
         if errors:
