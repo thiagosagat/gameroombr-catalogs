@@ -12,6 +12,8 @@ from urllib.parse import urlparse
 
 OPTIONAL_TEXT_FIELDS = (
     "title_id",
+    "content_id",
+    "package_type",
     "region",
     "version",
     "release",
