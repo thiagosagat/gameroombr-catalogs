@@ -93,17 +93,6 @@ def validate_document(
         pkg_digest = metadata.get("pkg_sha256")
         if pkg_digest is not None and isinstance(pkg_digest, str) and not SHA256_RE.fullmatch(pkg_digest):
             errors.append(f"{label}: 'pkg_sha256' must contain exactly 64 hexadecimal characters")
-        pkg_inspected = metadata.get("pkg_inspected", False)
-        if not isinstance(pkg_inspected, bool):
-            errors.append(f"{label}: 'pkg_inspected' must be boolean")
-        elif pkg_inspected and (
-            not isinstance(pkg_digest, str)
-            or not SHA256_RE.fullmatch(pkg_digest)
-            or not (isinstance(content_id, str) and content_id)
-            or not (isinstance(package_type, str) and package_type)
-        ):
-            errors.append(f"{label}: pkg_inspected=true requires pkg_sha256, content_id and package_type")
-
         title_id = metadata.get("title_id")
         if title_id is not None and isinstance(title_id, str) and title_id and not TITLE_ID_RE.fullmatch(title_id):
             errors.append(f"{label}: 'title_id' must match the PS4 title ID format (4 alphanumeric + 5 digits)")
@@ -113,12 +102,23 @@ def validate_document(
         has_content_id = isinstance(content_id, str) and bool(content_id)
         has_package_type = isinstance(package_type, str) and bool(package_type)
 
+        pkg_inspected = metadata.get("pkg_inspected", False)
+        if not isinstance(pkg_inspected, bool):
+            errors.append(f"{label}: 'pkg_inspected' must be boolean")
+        elif pkg_inspected and (
+            not isinstance(pkg_digest, str)
+            or not SHA256_RE.fullmatch(pkg_digest)
+            or not has_content_id
+            or not has_package_type
+        ):
+            errors.append(f"{label}: pkg_inspected=true requires pkg_sha256, content_id and package_type")
+
         if has_content_id != has_package_type:
             errors.append(f"{label}: BGFT requires both 'content_id' and 'package_type'; do not provide only one")
         elif has_content_id and has_package_type:
             if not BGFT_CONTENT_ID_RE.fullmatch(content_id):
                 errors.append(
-                    f"{label}: 'content_id' must be 20-48 uppercase letters, digits, '-' or '_' (BGFT V0.41 rule)"
+                    f"{label}: 'content_id' must be exactly 36 uppercase letters, digits, '-' or '_' (PS4 PKG field size)"
                 )
             if package_type not in BGFT_PACKAGE_TYPES:
                 errors.append(
