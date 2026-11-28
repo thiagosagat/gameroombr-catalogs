@@ -152,3 +152,8 @@ Todos os catálogos são publicados como arquivos Raw do GitHub no branch `main`
 - Aplicativos: https://raw.githubusercontent.com/thiagosagat/gameroombr-catalogs/main/apps.json
 - Emuladores PS4: https://raw.githubusercontent.com/thiagosagat/gameroombr-catalogs/main/ps4/emulators.json
 - Homebrew: https://raw.githubusercontent.com/thiagosagat/gameroombr-catalogs/main/homebrew.json
+
+
+## Importação em lote
+
+A ferramenta de importação CSV está em [`scripts/import_catalog.py`](scripts/import_catalog.py), com modelo em [`examples/bulk-import-template.csv`](examples/bulk-import-template.csv) e instruções em [`docs/BULK_IMPORT.md`](docs/BULK_IMPORT.md). A execução padrão é apenas uma prévia; use `--write` somente depois de revisar os dados. A importação preserva campos opcionais como `title_id`, `content_id` e `package_type`, mas o cliente PS4 atual ainda não consome `content_id` nem `package_type` no fluxo BGFT.
